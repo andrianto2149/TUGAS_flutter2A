@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'model/tugas.dart';
 import 'data/tugas_contoh.dart';
 import 'ui/widget/kisi_kartu.dart';
-
+import 'ui/layar/tambah_tugas_layar.dart';
+import 'ui/layar/detail_tugas_layar.dart';
 void main() {
   runApp(const MyApp());
 }
@@ -43,13 +44,7 @@ class _DaftarTugasLayarState
   @override
   void initState() {
     super.initState();
-
-    daftar = [
-      ...tugasContoh,
-      const Tugas(
-        'Menyelesaikan laporan praktikum Flutter dan mengumpulkan hasilnya',
-      ),
-    ];
+    daftar = List.from(tugasContoh);
   }
 
   void ubahStatus(int index) {
@@ -58,11 +53,53 @@ class _DaftarTugasLayarState
     });
   }
 
+  Future<void> tambah() async {
+    final tugasBaru = await Navigator.push<Tugas>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const TambahTugasLayar(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (tugasBaru != null) {
+      setState(() {
+        daftar.add(tugasBaru);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tugas ditambahkan.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> bukaDetail(int index) async {
+  final hasil = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => DetailTugasLayar(
+        tugas: daftar[index],
+      ),
+    ),
+  );
+
+  if (!mounted) return;
+
+  if (hasil == true) {
+    setState(() {
+      daftar.removeAt(index);
+    });
+  }
+}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Daftar Tugas'),
+        title: Text('Tugas Kuliah (${daftar.length})'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
@@ -72,8 +109,13 @@ class _DaftarTugasLayarState
           child: KisiKartu(
             daftar: daftar,
             onChanged: ubahStatus,
+            onDetail: bukaDetail,
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: tambah,
+        child: const Icon(Icons.add),
       ),
     );
   }
