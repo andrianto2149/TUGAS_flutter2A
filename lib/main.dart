@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'model/tugas.dart';
 import 'data/tugas_contoh.dart';
+import 'ui/widget/kisi_kartu.dart';
 
 void main() {
   runApp(const MyApp());
@@ -37,18 +38,23 @@ class DaftarTugasLayar extends StatefulWidget {
 class _DaftarTugasLayarState
     extends State<DaftarTugasLayar> {
 
-  late List<Tugas> daftarTugas;
+  late List<Tugas> daftar;
 
   @override
   void initState() {
     super.initState();
-    daftarTugas = List.from(tugasContoh);
+
+    daftar = [
+      ...tugasContoh,
+      const Tugas(
+        'Menyelesaikan laporan praktikum Flutter dan mengumpulkan hasilnya',
+      ),
+    ];
   }
 
-  void ubahStatusTugas(int index) {
+  void ubahStatus(int index) {
     setState(() {
-      daftarTugas[index] =
-          daftarTugas[index].ubahStatus();
+      daftar[index] = daftar[index].ubahStatus();
     });
   }
 
@@ -60,32 +66,14 @@ class _DaftarTugasLayarState
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: ListView.builder(
-        itemCount: daftarTugas.length,
-        itemBuilder: (context, index) {
-          final tugas = daftarTugas[index];
-
-          return Card(
-            margin: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 6,
-            ),
-            child: CheckboxListTile(
-              title: Text(
-                tugas.judul,
-                style: TextStyle(
-                  decoration: tugas.selesai
-                      ? TextDecoration.lineThrough
-                      : TextDecoration.none,
-                ),
-              ),
-              value: tugas.selesai,
-              onChanged: (_) {
-                ubahStatusTugas(index);
-              },
-            ),
-          );
-        },
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: KisiKartu(
+            daftar: daftar,
+            onChanged: ubahStatus,
+          ),
+        ),
       ),
     );
   }
